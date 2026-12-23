@@ -1,0 +1,78 @@
+# BroadcasTheNet's own API.
+id: broadcasthenet
+name: BroadcasTheNet
+description: "Shows"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 5
+links:
+  - https://broadcasthe.net/
+
+caps:
+  categorymappings:
+    - {id: 2160p, cat: TV/UHD, desc: "2160p"}
+    - {id: 1080p, cat: TV/HD, desc: "1080p"}
+    - {id: 1080i, cat: TV/HD, desc: "1080i"}
+    - {id: 720p, cat: TV/HD, desc: "720p"}
+    - {id: SD, cat: TV/SD, desc: "SD"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep, tvdbid]
+
+settings:
+  - name: apikey
+    type: password
+    label: API key
+  - name: info_key
+    type: info
+    label: Where the key is
+    default: "On BroadcasTheNet: edit your profile, then API Keys. It allows 150 searches an hour."
+
+search:
+  error:
+    - selector: error
+      message:
+        selector: error.message
+  paths:
+    - path: "https://api.broadcasthe.net/"
+      json: '{"jsonrpc": "2.0", "id": 1, "method": "getTorrents", "params": ["{{ .Config.apikey }}", { {{ if .Query.TVDBID }}"tvdb": "{{ .Query.TVDBID }}"{{ if .Query.Ep }}, "category": "Episode", "name": "S{{ re_replace .Query.Season "^(\d)$" "0$1" }}E{{ re_replace .Query.Ep "^(\d)$" "0$1" }}%"{{ else }}{{ if .Query.Season }}, "category": "Season", "name": "Season {{ .Query.Season }}"{{ end }}{{ end }}{{ else }}{{ if .Keywords }}"search": "%{{ re_replace .Keywords "[^\w]+" "%" }}%"{{ end }}{{ end }} }, 100, 0]}'
+      response:
+        type: json
+  rows:
+    selector: result.torrents
+  fields:
+    _id:
+      selector: TorrentID
+    _group:
+      selector: GroupID
+      optional: true
+      default: ""
+    title:
+      selector: ReleaseName
+    category:
+      selector: Resolution
+      optional: true
+    details:
+      text: "https://broadcasthe.net/torrents.php?id={{ .Result._group }}&torrentid={{ .Result._id }}"
+    download:
+      selector: DownloadURL
+    infohash:
+      selector: InfoHash
+      optional: true
+    size:
+      selector: Size
+    date:
+      selector: Time
+      optional: true
+    seeders:
+      selector: Seeders
+    leechers:
+      selector: Leechers
+    grabs:
+      selector: Snatched
+      optional: true
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1

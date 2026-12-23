@@ -1,4 +1,15 @@
 {
   "name": "More torrent sites",
-  "files": "https://github.com/blckhole-studio/monolith-prowlarr-directory/archive/HEAD.zip"
+  "files": "https://github.com/blckhole-studio/monolith-prowlarr-directory/archive/HEAD.zip",
+  "more": [
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/animez.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/avistaz.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/broadcasthenet.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/cinemaz.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/exoticaz.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/gazellegames.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/hdbits.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/mteamtp.site",
+    "https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/newer/privatehd.site"
+  ]
 }

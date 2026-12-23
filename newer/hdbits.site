@@ -1,0 +1,92 @@
+# HDBits' own API.
+id: hdbits
+name: HDBits
+description: "Films and shows in high quality"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://hdbits.org/
+
+caps:
+  categorymappings:
+    - {id: 1, cat: Movies, desc: "Movie"}
+    - {id: 2, cat: TV, desc: "TV"}
+    - {id: 3, cat: TV/Documentary, desc: "Documentary"}
+    - {id: 4, cat: Audio/Video, desc: "Music"}
+    - {id: 5, cat: TV/Sport, desc: "Sport"}
+    - {id: 6, cat: Audio, desc: "Audio Track"}
+    - {id: 7, cat: XXX, desc: "XXX"}
+    - {id: 8, cat: Other, desc: "Misc/Demo"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep, tvdbid]
+    movie-search: [q, imdbid]
+    music-search: [q]
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: passkey
+    type: password
+    label: Passkey
+  - name: info_key
+    type: info
+    label: Where the passkey is
+    default: "On HDBits: your profile. Your server's address may have to be allowed there too."
+
+search:
+  error:
+    - selector: '$:not(status:contains("0"))'
+      message:
+        selector: message
+  paths:
+    - path: api/torrents
+      json: '{"username": "{{ .Config.username }}", "passkey": "{{ .Config.passkey }}"{{ if .Categories }}, "category": [{{ join .Categories ", " }}]{{ end }}{{ if .Query.IMDBIDShort }}, "imdb": {"id": {{ .Query.IMDBIDShort }} }{{ else }}{{ if .Query.TVDBID }}, "tvdb": {"id": {{ .Query.TVDBID }}{{ if .Query.Season }}, "season": {{ .Query.Season }}{{ end }}{{ if .Query.Ep }}, "episode": "{{ .Query.Ep }}"{{ end }} }{{ else }}{{ if .Keywords }}, "search": "{{ .Keywords }}"{{ end }}{{ end }}{{ end }}, "limit": 100}'
+      response:
+        type: json
+  rows:
+    selector: data
+  fields:
+    _id:
+      selector: id
+    title:
+      selector: name
+    category:
+      selector: type_category
+    details:
+      text: "/details.php?id={{ .Result._id }}"
+    download:
+      text: "/download.php?id={{ .Result._id }}&passkey={{ .Config.passkey }}"
+    infohash:
+      selector: hash
+      optional: true
+    size:
+      selector: size
+    files:
+      selector: numfiles
+      optional: true
+    date:
+      selector: added
+      optional: true
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: times_completed
+      optional: true
+    imdbid:
+      selector: imdb.id
+      optional: true
+    downloadvolumefactor:
+      selector: freeleech
+      optional: true
+      default: 1
+      case:
+        "yes": 0
+        "*": 1
+    uploadvolumefactor:
+      text: 1

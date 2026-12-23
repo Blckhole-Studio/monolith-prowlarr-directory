@@ -1,0 +1,84 @@
+# GazelleGames' own API.
+id: gazellegames
+name: GazelleGames
+description: "Games"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 5
+links:
+  - https://gazellegames.net/
+
+caps:
+  categorymappings:
+    - {id: 1, cat: PC/Games, desc: "Games", default: true}
+    - {id: 1, cat: Console, desc: "Games"}
+  modes:
+    search: [q]
+
+settings:
+  - name: apikey
+    type: password
+    label: API key
+  - name: passkey
+    type: password
+    label: Passkey
+  - name: info_key
+    type: info
+    label: Where these are
+    default: "On GazelleGames: your profile, Settings, Access Settings. The key needs the Torrents permission."
+
+search:
+  headers:
+    X-API-Key: "{{ .Config.apikey }}"
+  error:
+    - selector: '$:not(status:contains("success"))'
+      message:
+        selector: error
+  paths:
+    - path: api.php
+      response:
+        type: json
+  inputs:
+    request: search
+    search_type: torrents
+    searchstr: "{{ .Keywords }}"
+    order_by: time
+    order_way: desc
+  rows:
+    selector: response
+    attribute: Torrents
+    multiple: true
+    missingAttributeEqualsNoResults: true
+  fields:
+    _id:
+      selector: ID
+    _group:
+      selector: ..ID
+    title:
+      selector: ReleaseTitle
+    category:
+      text: 1
+    details:
+      text: "/torrents.php?id={{ .Result._group }}&torrentid={{ .Result._id }}"
+    download:
+      text: "/torrents.php?action=download&id={{ .Result._id }}&authkey=monolith&torrent_pass={{ .Config.passkey }}"
+    size:
+      selector: Size
+    files:
+      selector: FileCount
+      optional: true
+    date:
+      selector: Time
+      optional: true
+    seeders:
+      selector: Seeders
+    leechers:
+      selector: Leechers
+    grabs:
+      selector: Snatched
+      optional: true
+    downloadvolumefactor:
+      text: 1
+    uploadvolumefactor:
+      text: 1

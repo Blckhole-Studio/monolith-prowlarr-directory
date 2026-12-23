@@ -1,0 +1,119 @@
+# M-Team's own API.
+id: mteamtp
+name: M-Team - TP
+description: "Films and shows, Chinese"
+language: zh-CN
+type: private
+encoding: UTF-8
+requestDelay: 5
+links:
+  - https://kp.m-team.cc/
+
+caps:
+  categorymappings:
+    - {id: 401, cat: Movies/SD, desc: "Movie SD"}
+    - {id: 419, cat: Movies/HD, desc: "Movie HD"}
+    - {id: 420, cat: Movies/DVD, desc: "Movie DVD"}
+    - {id: 421, cat: Movies/BluRay, desc: "Movie Blu-Ray"}
+    - {id: 439, cat: Movies/HD, desc: "Movie Remux"}
+    - {id: 403, cat: TV/SD, desc: "TV SD"}
+    - {id: 402, cat: TV/HD, desc: "TV HD"}
+    - {id: 435, cat: TV/SD, desc: "TV DVD"}
+    - {id: 438, cat: TV/HD, desc: "TV Blu-Ray"}
+    - {id: 404, cat: TV/Documentary, desc: "Documentary"}
+    - {id: 405, cat: TV/Anime, desc: "Anime"}
+    - {id: 407, cat: TV/Sport, desc: "Sports"}
+    - {id: 406, cat: Audio/Video, desc: "Music videos"}
+    - {id: 434, cat: Audio, desc: "Music"}
+    - {id: 422, cat: PC, desc: "Software"}
+    - {id: 423, cat: PC/Games, desc: "PC games"}
+    - {id: 427, cat: Books, desc: "Books"}
+    - {id: 409, cat: Other, desc: "Other"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+    book-search: [q]
+
+settings:
+  - name: apikey
+    type: password
+    label: API key
+  - name: info_key
+    type: info
+    label: Where the key is
+    default: "On M-Team: Control Panel, Laboratory, Access Token."
+
+search:
+  headers:
+    x-api-key: "{{ .Config.apikey }}"
+  error:
+    - selector: '$:not(message:contains("SUCCESS"))'
+      message:
+        selector: message
+  paths:
+    - path: "https://api.m-team.cc/api/torrent/search"
+      json: '{"mode": "normal", "categories": [{{ join .Categories ", " }}], "pageNumber": 1, "pageSize": 100{{ if .Keywords }}, "keyword": "{{ .Keywords }}"{{ end }}}'
+      response:
+        type: json
+  rows:
+    selector: data.data
+  fields:
+    _id:
+      selector: id
+    title:
+      selector: name
+    category:
+      selector: category
+    details:
+      text: "https://kp.m-team.cc/detail/{{ .Result._id }}"
+    download:
+      text: "https://api.m-team.cc/api/torrent/genDlToken?id={{ .Result._id }}"
+    size:
+      selector: size
+    files:
+      selector: numfiles
+      optional: true
+    date:
+      selector: createdDate
+      optional: true
+      filters:
+        - name: append
+          args: " +08:00"
+    seeders:
+      selector: status.seeders
+    leechers:
+      selector: status.leechers
+    grabs:
+      selector: status.timesCompleted
+      optional: true
+    downloadvolumefactor:
+      selector: status.discount
+      optional: true
+      default: 1
+      case:
+        "FREE": 0
+        "_2X_FREE": 0
+        "PERCENT_50": 0.5
+        "_2X_PERCENT_50": 0.5
+        "PERCENT_70": 0.3
+        "*": 1
+    uploadvolumefactor:
+      selector: status.discount
+      optional: true
+      default: 1
+      case:
+        "_2X_FREE": 2
+        "_2X": 2
+        "_2X_PERCENT_50": 2
+        "*": 1
+
+# Each download needs an address of its own, which is asked for first.
+download:
+  before:
+    path: "https://api.m-team.cc/api/torrent/genDlToken?id={{ .DownloadUri.Query.id }}"
+    method: post
+  selectors:
+    - selector: data
+      usebeforeresponse: true

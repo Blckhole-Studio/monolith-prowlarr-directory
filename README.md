@@ -1,25 +1,28 @@
 # Torrent site lists for Monolith Server
 
-Two add-on lists for Monolith Server. They are separate from the server and the player apps.
+A site list add-on for Monolith Server. It is separate from the server and the player apps.
 
-To use them, open Library → Sources → Indexers on your server and paste each address under Site lists. Then press Pick a site.
+To use it, open Library → Sources → Indexers on your server and paste the first address under Site lists. Then press Pick a site.
+On a server from 23 December 2026 or earlier, paste the second address too.
 
-## Prowlarr's directory
+## Every site
 
 ```
 https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/prowlarr-directory.json
 ```
 
-This list holds no site files itself. It tells the server to fetch the directory from Prowlarr's own project
-(https://github.com/Prowlarr/Indexers), again every day, so it is always the current one.
+This tells the server to fetch the directory from Prowlarr's own project (https://github.com/Prowlarr/Indexers), again every
+day, so it is always the current one. None of those files are kept here. A newer server also gets the sites below with it, and
+leaves out three that only imitate closed sites: kickasstorrents.to, kickasstorrents.ws and ExtraTorrent.st.
 
-## More torrent sites
+## Only the sites Prowlarr has no file for
 
 ```
 https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/more-sites.json
 ```
 
-Sites that Prowlarr has no site file for. The files are in [sites](sites) and were written for this list.
+The files are in [sites](sites) and [newer](newer) and were written for this list. Those in newer need a server from after
+23 December 2026; an older one doesn't show them.
 
 | Site | For | Who can use it | You need |
 | --- | --- | --- | --- |
@@ -38,6 +41,20 @@ Sites that Prowlarr has no site file for. The files are in [sites](sites) and we
 | PassThePopcorn | Films | Members | API user and API key |
 | Redacted | Music | Members | API key |
 | TorrentDay | Films and shows | Members | Cookie and user agent |
+
+These need the newer server:
+
+| Site | For | Who can use it | You need |
+| --- | --- | --- | --- |
+| AnimeZ | Anime | Members | Username, password and PID |
+| AvistaZ | Asian films and shows | Members | Username, password and PID |
+| BroadcasTheNet | Shows | Members | API key |
+| CinemaZ | European and rare films and shows | Members | Username, password and PID |
+| ExoticaZ | Adult | Members | Username, password and PID |
+| GazelleGames | Games | Members | API key and passkey |
+| HDBits | Films and shows | Members | Username and passkey |
+| M-Team | Films and shows, Chinese | Members | API key |
+| PrivateHD | Films and shows | Members | Username, password and PID |
 
 None of the sites that need an account has been tried with a real one yet. If one doesn't work, open an issue with the
 message the server shows.

@@ -1,0 +1,107 @@
+# The API the AvistaZ sites have for programs like this one.
+id: cinemaz
+name: CinemaZ
+description: "European and rare films and shows"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 6
+links:
+  - https://cinemaz.to/
+
+caps:
+  categorymappings:
+    - {id: 1, cat: Movies, desc: "Movies"}
+    - {id: 2, cat: TV, desc: "TV"}
+    - {id: 3, cat: Audio, desc: "Music"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep, imdbid]
+    movie-search: [q, imdbid]
+    music-search: [q]
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: password
+    type: password
+    label: Password
+  - name: pid
+    type: password
+    label: PID
+  - name: info_pid
+    type: info
+    label: Where the PID is
+    default: "On CinemaZ: My Account, on your profile. The site only lets members of a high enough rank use this."
+
+login:
+  method: post
+  path: api/v1/jackett/auth
+  inputs:
+    username: "{{ .Config.username }}"
+    password: "{{ .Config.password }}"
+    pid: "{{ .Config.pid }}"
+  token:
+    selector: token
+
+search:
+  headers:
+    Accept: application/json
+    Authorization: "Bearer {{ .Login.Token }}"
+  paths:
+    - path: api/v1/jackett/torrents
+      response:
+        type: json
+        # What it answers when nothing is found.
+        noResultsStatus: 404
+  inputs:
+    in: 1
+    type: "{{ if eq (join .Categories \",\") \"1\" \"2\" \"3\" }}{{ join .Categories \",\" }}{{ else }}0{{ end }}"
+    limit: 50
+    imdb: "{{ .Query.IMDBID }}"
+    search: "{{ if .Query.IMDBID }}{{ else }}{{ .Keywords }}{{ end }}"
+  rows:
+    selector: data
+  fields:
+    title:
+      selector: file_name
+    category:
+      selector: category
+      optional: true
+      filters:
+        - name: regexp
+          args: "\"(\\d+)\""
+    details:
+      selector: url
+    download:
+      selector: download
+    infohash:
+      selector: info_hash
+      optional: true
+    size:
+      selector: file_size
+    files:
+      selector: file_count
+      optional: true
+    date:
+      selector: created_at
+      optional: true
+    seeders:
+      selector: seed
+    leechers:
+      selector: leech
+    grabs:
+      selector: completed
+      optional: true
+    imdbid:
+      selector: movie_tv.imdb
+      optional: true
+    downloadvolumefactor:
+      selector: download_multiply
+      optional: true
+      default: 1
+    uploadvolumefactor:
+      selector: upload_multiply
+      optional: true
+      default: 1
