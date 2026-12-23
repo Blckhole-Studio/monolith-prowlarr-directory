@@ -1,0 +1,116 @@
+id: rutracker
+name: RuTracker
+description: "Russia's largest torrent forum"
+language: ru-RU
+type: semi-private
+encoding: windows-1251
+requestDelay: 3
+links:
+  - https://rutracker.org/
+  - https://rutracker.net/
+  - https://rutracker.nl/
+
+caps:
+  categorymappings:
+    - {id: films, cat: Movies, desc: "Films"}
+    - {id: shows, cat: TV, desc: "Shows"}
+    - {id: anime, cat: TV/Anime, desc: "Anime"}
+    - {id: documentaries, cat: TV/Documentary, desc: "Documentaries"}
+    - {id: sport, cat: TV/Sport, desc: "Sport"}
+    - {id: audiobooks, cat: Audio/Audiobook, desc: "Audiobooks"}
+    - {id: music, cat: Audio, desc: "Music"}
+    - {id: books, cat: Books, desc: "Books"}
+    - {id: games, cat: PC/Games, desc: "Games"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+    book-search: [q]
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: password
+    type: password
+    label: Password
+  - name: info_captcha
+    type: info
+    label: If signing in fails
+    default: "RuTracker sometimes asks for the letters in a picture. Sign in with your browser then, and paste its cookie here."
+
+login:
+  method: post
+  path: forum/login.php
+  inputs:
+    login_username: "{{ .Config.username }}"
+    login_password: "{{ .Config.password }}"
+    login: "вход"
+  error:
+    - selector: "h4.warnColor1"
+  test:
+    path: forum/tracker.php
+    selector: "#logged-in-username"
+
+search:
+  paths:
+    - path: forum/tracker.php
+  # Shows are named by season here ("Сезон: 1"), not S01E01.
+  keywordsfilters:
+    - name: re_replace
+      args: ["(?i)\\s*\\bS0*(\\d+)(?:E\\d+)?\\s*$", " Сезон $1"]
+  inputs:
+    nm: "{{ .Keywords }}"
+    o: 1
+    s: 2
+  rows:
+    selector: "table#tor-tbl tbody tr:has(a[href*=\"dl.php?t=\"])"
+  fields:
+    title:
+      selector: "td:nth-child(4) a[data-topic_id]"
+    # The forums have hundreds of numbers, so their names say what's in them. Shows come before films, since some have both words.
+    category:
+      selector: "td:nth-child(3)"
+      optional: true
+      case:
+        "a:contains(\"ериал\")": shows
+        "a:contains(\"ниме\")": anime
+        "a:contains(\"окументал\")": documentaries
+        "a:contains(\"порт\")": sport
+        "a:contains(\"удиокниг\")": audiobooks
+        "a:contains(\"lossless\")": music
+        "a:contains(\"lossy\")": music
+        "a:contains(\"узык\")": music
+        "a:contains(\"ильм\")": films
+        "a:contains(\"кино\")": films
+        "a:contains(\"Кино\")": films
+        "a:contains(\"HD Video\")": films
+        "a:contains(\"гры\")": games
+        "a:contains(\"ниг\")": books
+    details:
+      selector: "td:nth-child(4) a[data-topic_id]"
+      attribute: href
+    download:
+      selector: "a[href*=\"dl.php?t=\"]"
+      attribute: href
+    size:
+      selector: "td:nth-child(6)"
+      attribute: data-ts_text
+    seeders:
+      selector: "td:nth-child(7)"
+      optional: true
+    leechers:
+      selector: "td:nth-child(8)"
+      optional: true
+    grabs:
+      selector: "td:nth-child(9)"
+      optional: true
+    date:
+      selector: "td:nth-child(10)"
+      attribute: data-ts_text
+      optional: true
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1

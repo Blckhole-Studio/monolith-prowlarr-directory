@@ -1,0 +1,108 @@
+# MyAnonamouse's own API.
+id: myanonamouse
+name: MyAnonamouse
+description: "Audiobooks and e-books"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://www.myanonamouse.net/
+
+caps:
+  categorymappings:
+    - {id: 13, cat: Audio/Audiobook, desc: "AudioBooks"}
+    - {id: 14, cat: Books/EBook, desc: "E-Books"}
+    - {id: 15, cat: Audio, desc: "Musicology"}
+    - {id: 16, cat: Audio/Other, desc: "Radio"}
+  modes:
+    search: [q]
+    music-search: [q]
+    book-search: [q, author, title]
+
+settings:
+  - name: mam_id
+    type: password
+    label: "Session key (mam_id)"
+  - name: info_mam
+    type: info
+    label: Where the key is
+    default: "On MyAnonamouse: Preferences, Security, make a session for the address your server connects from, and copy its mam_id."
+
+login:
+  method: cookie
+  inputs:
+    cookie: "mam_id={{ .Config.mam_id }}"
+
+search:
+  paths:
+    - path: tor/js/loadSearchJSONbasic.php
+      response:
+        type: json
+  inputs:
+    "tor[text]": "{{ if .Keywords }}{{ .Keywords }}{{ else }}{{ .Query.Title }} {{ .Query.Author }}{{ end }}"
+    "tor[srchIn][title]": "true"
+    "tor[srchIn][author]": "true"
+    "tor[srchIn][series]": "true"
+    "tor[searchType]": all
+    "tor[searchIn]": torrents
+    "tor[sortType]": dateDesc
+    "tor[startNumber]": 0
+    $raw: "{{ range .Categories }}&tor[main_cat][]={{ . }}{{ end }}"
+    perpage: 100
+    dlLink: ""
+  allowEmptyInputs: true
+  rows:
+    selector: data
+  fields:
+    _id:
+      selector: id
+    _title:
+      selector: title
+    _author:
+      selector: author_info
+      optional: true
+      default: ""
+      filters:
+        - name: regexp
+          args: "\"\\d+\"\\s*:\\s*\"([^\"]+)\""
+    _type:
+      selector: filetype
+      optional: true
+      default: ""
+    title:
+      text: "{{ .Result._title }}{{ if .Result._author }} by {{ .Result._author }}{{ end }}{{ if .Result._type }} [{{ .Result._type }}]{{ end }}"
+    category:
+      selector: main_cat
+      optional: true
+    details:
+      text: "/t/{{ .Result._id }}"
+    _dl:
+      selector: dl
+    download:
+      text: "/tor/download.php/{{ .Result._dl }}"
+    size:
+      selector: size
+    files:
+      selector: numfiles
+      optional: true
+    date:
+      selector: added
+      optional: true
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: times_completed
+      optional: true
+    downloadvolumefactor:
+      selector: free
+      optional: true
+      default: 1
+      case:
+        "1": 0
+        "True": 0
+        "*": 1
+    uploadvolumefactor:
+      text: 1

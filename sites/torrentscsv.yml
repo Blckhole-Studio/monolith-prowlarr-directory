@@ -1,0 +1,59 @@
+# Torrents.csv's own API.
+id: torrentscsv
+name: Torrents.csv
+description: "An open, shared list of public torrents"
+language: en-US
+type: public
+encoding: UTF-8
+requestDelay: 2
+links:
+  - https://torrents-csv.com/
+
+caps:
+  categorymappings:
+    # It doesn't say what kind a torrent is, so every kind is looked for in all of it.
+    - {id: 1, cat: Movies, desc: "Everything", default: true}
+    - {id: 1, cat: TV, desc: "Everything"}
+    - {id: 1, cat: Audio, desc: "Everything"}
+    - {id: 1, cat: Books, desc: "Everything"}
+    - {id: 1, cat: PC, desc: "Everything"}
+    - {id: 1, cat: Other, desc: "Everything"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+    book-search: [q]
+  allowrawsearch: true
+
+search:
+  paths:
+    - path: service/search
+      response:
+        type: json
+  # It can't list what's new, so without words it is asked for this year.
+  inputs:
+    q: "{{ if .Keywords }}{{ .Keywords }}{{ else }}{{ .Today.Year }}{{ end }}"
+    size: 100
+  rows:
+    selector: torrents
+  fields:
+    title:
+      selector: name
+    infohash:
+      selector: infohash
+    size:
+      selector: size_bytes
+    date:
+      selector: created_unix
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: completed
+      optional: true
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1

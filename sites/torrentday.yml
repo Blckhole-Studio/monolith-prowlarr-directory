@@ -1,0 +1,98 @@
+id: torrentday
+name: TorrentDay
+description: "Films, shows, music, games and more"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://www.torrentday.com/
+
+caps:
+  categorymappings:
+    - {id: 96, cat: Movies/UHD, desc: "Movies 4K"}
+    - {id: 25, cat: Movies/SD, desc: "Movies 480p"}
+    - {id: 11, cat: Movies/HD, desc: "Movies HD"}
+    - {id: 5, cat: Movies/BluRay, desc: "Movies Blu-ray"}
+    - {id: 3, cat: Movies/DVD, desc: "Movies DVD-R"}
+    - {id: 21, cat: Movies/SD, desc: "Movies MP4"}
+    - {id: 22, cat: Movies/Foreign, desc: "Movies Non-English"}
+    - {id: 13, cat: Movies, desc: "Movies Packs"}
+    - {id: 44, cat: Movies/SD, desc: "Movies SD x264"}
+    - {id: 48, cat: Movies/HD, desc: "Movies x265"}
+    - {id: 1, cat: Movies/SD, desc: "Movies XviD"}
+    - {id: 24, cat: TV/SD, desc: "TV 480p"}
+    - {id: 32, cat: TV/HD, desc: "TV Blu-ray"}
+    - {id: 31, cat: TV/SD, desc: "TV DVD-R"}
+    - {id: 33, cat: TV/SD, desc: "TV DVD-Rip"}
+    - {id: 46, cat: TV/SD, desc: "TV Mobile"}
+    - {id: 82, cat: TV/Foreign, desc: "TV Non-English"}
+    - {id: 14, cat: TV, desc: "TV Packs"}
+    - {id: 26, cat: TV/SD, desc: "TV SD x264"}
+    - {id: 7, cat: TV/HD, desc: "TV HD x264"}
+    - {id: 34, cat: TV/HD, desc: "TV x265"}
+    - {id: 2, cat: TV/SD, desc: "TV XviD"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+
+settings:
+  - name: cookie
+    type: password
+    label: Cookie
+  - name: useragent
+    type: text
+    label: Your browser's user agent
+  - name: info_cookie
+    type: info
+    label: Where these are
+    default: "Sign in to TorrentDay with your browser and copy the cookie it sends (it has uid= and pass= in it), and the user agent of that same browser."
+
+login:
+  method: cookie
+  inputs:
+    cookie: "{{ .Config.cookie }}"
+
+search:
+  paths:
+    - path: "t.json?{{ range .Categories }}{{ . }};{{ end }}q={{ .Keywords }}"
+      response:
+        type: json
+  rows:
+    selector: "$"
+  fields:
+    _id:
+      selector: t
+    title:
+      selector: name
+    category:
+      selector: c
+    details:
+      text: "details.php?id={{ .Result._id }}"
+    download:
+      text: "download.php/{{ .Result._id }}/{{ .Result._id }}.torrent"
+    size:
+      selector: size
+    files:
+      selector: files
+      optional: true
+    date:
+      selector: ctime
+      optional: true
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: completed
+      optional: true
+    imdbid:
+      selector: imdb-id
+      optional: true
+    downloadvolumefactor:
+      selector: download-multiplier
+      optional: true
+      default: 1
+    uploadvolumefactor:
+      text: 1

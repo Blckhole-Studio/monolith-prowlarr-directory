@@ -1,0 +1,113 @@
+id: iptorrents
+name: IPTorrents
+description: "Films, shows, music, games and more"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://iptorrents.com/
+
+caps:
+  categorymappings:
+    - {id: 72, cat: Movies, desc: "Movies"}
+    - {id: 87, cat: Movies/3D, desc: "Movies 3D"}
+    - {id: 77, cat: Movies/SD, desc: "Movies 480p"}
+    - {id: 101, cat: Movies/UHD, desc: "Movies 4K"}
+    - {id: 89, cat: Movies/BluRay, desc: "Movies BD-R"}
+    - {id: 90, cat: Movies/HD, desc: "Movies BD-Rip"}
+    - {id: 96, cat: Movies/SD, desc: "Movies Cam"}
+    - {id: 6, cat: Movies/DVD, desc: "Movies DVD-R"}
+    - {id: 48, cat: Movies/HD, desc: "Movies HD Bluray"}
+    - {id: 54, cat: Movies, desc: "Movies Kids"}
+    - {id: 62, cat: Movies/SD, desc: "Movies MP4"}
+    - {id: 38, cat: Movies/Foreign, desc: "Movies Non-English"}
+    - {id: 68, cat: Movies, desc: "Movies Packs"}
+    - {id: 20, cat: Movies/WEB-DL, desc: "Movies Web-DL"}
+    - {id: 100, cat: Movies/HD, desc: "Movies x265"}
+    - {id: 7, cat: Movies/SD, desc: "Movies XviD"}
+    - {id: 73, cat: TV, desc: "TV"}
+    - {id: 26, cat: TV/Documentary, desc: "Documentaries"}
+    - {id: 55, cat: TV/Sport, desc: "Sports"}
+    - {id: 78, cat: TV/SD, desc: "TV 480p"}
+    - {id: 23, cat: TV/HD, desc: "TV BD"}
+    - {id: 24, cat: TV/SD, desc: "TV DVD-R"}
+    - {id: 25, cat: TV/SD, desc: "TV DVD-Rip"}
+    - {id: 66, cat: TV/SD, desc: "TV Mobile"}
+    - {id: 82, cat: TV/Foreign, desc: "TV Non-English"}
+    - {id: 65, cat: TV, desc: "TV Packs"}
+    - {id: 83, cat: TV/Foreign, desc: "TV Packs Non-English"}
+    - {id: 79, cat: TV/SD, desc: "TV SD x264"}
+    - {id: 5, cat: TV/HD, desc: "TV x264"}
+    - {id: 99, cat: TV/HD, desc: "TV x265"}
+    - {id: 4, cat: TV/SD, desc: "TV XviD"}
+    - {id: 22, cat: TV/WEB-DL, desc: "TV Web-DL"}
+    - {id: 74, cat: PC/Games, desc: "Games"}
+    - {id: 75, cat: Audio, desc: "Music"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+
+settings:
+  - name: cookie
+    type: password
+    label: Cookie
+  - name: useragent
+    type: text
+    label: Your browser's user agent
+  - name: info_cookie
+    type: info
+    label: Where these are
+    default: "Sign in to IPTorrents with your browser and copy the cookie it sends (it has uid= and pass= in it), and the user agent of that same browser."
+
+login:
+  method: cookie
+  inputs:
+    cookie: "{{ .Config.cookie }}"
+  test:
+    path: t
+    selector: "a[href*=\"/u/\"]"
+
+search:
+  paths:
+    - path: t
+  inputs:
+    $raw: "{{ range .Categories }}{{ . }}=&{{ end }}"
+    q: "{{ .Keywords }}"
+    qf: ""
+  allowEmptyInputs: true
+  rows:
+    selector: "table#torrents tr:has(a[href*=\"/download.php/\"])"
+  fields:
+    title:
+      selector: "td:nth-child(2) a[href*=\"/t/\"]"
+    category:
+      selector: "td:nth-child(1) a[href]"
+      attribute: href
+      optional: true
+      filters:
+        - name: regexp
+          args: "(\\d+)"
+    details:
+      selector: "td:nth-child(2) a[href*=\"/t/\"]"
+      attribute: href
+    download:
+      selector: "a[href*=\"/download.php/\"]"
+      attribute: href
+    size:
+      selector: "td:nth-child(6)"
+    grabs:
+      selector: "td:nth-child(7)"
+      optional: true
+    seeders:
+      selector: "td:nth-child(8)"
+    leechers:
+      selector: "td:nth-child(9)"
+    downloadvolumefactor:
+      case:
+        "span.free": 0
+        "*": 1
+    uploadvolumefactor:
+      text: 1

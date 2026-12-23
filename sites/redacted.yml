@@ -1,0 +1,114 @@
+# Gazelle's API: https://github.com/OPSnet/Gazelle/blob/master/docs/07-API.md
+id: redacted
+name: Redacted
+description: "Music"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://redacted.sh/
+
+caps:
+  categorymappings:
+    - {id: 1, cat: Audio, desc: "Music"}
+    - {id: 2, cat: PC, desc: "Applications"}
+    - {id: 3, cat: Books/EBook, desc: "E-Books"}
+    - {id: 4, cat: Audio/Audiobook, desc: "Audiobooks"}
+    - {id: 5, cat: Other, desc: "E-Learning Videos"}
+    - {id: 6, cat: Audio/Other, desc: "Comedy"}
+    - {id: 7, cat: Books/Comics, desc: "Comics"}
+  modes:
+    search: [q]
+    music-search: [q, artist, album, year]
+    book-search: [q]
+
+settings:
+  - name: apikey
+    type: password
+    label: API key
+  - name: info_key
+    type: info
+    label: Where the key is
+    default: "On Redacted: your profile, Settings, Access Settings, API Keys. It needs the Torrents permission."
+
+search:
+  headers:
+    Authorization: "{{ .Config.apikey }}"
+  paths:
+    - path: ajax.php
+      response:
+        type: json
+  inputs:
+    action: browse
+    searchstr: "{{ .Keywords }}"
+    artistname: "{{ .Query.Artist }}"
+    groupname: "{{ .Query.Album }}"
+    year: "{{ .Query.Year }}"
+    order_by: time
+    order_way: desc
+    $raw: "{{ range .Categories }}&filter_cat[{{ . }}]=1{{ end }}"
+  rows:
+    selector: response.results
+    attribute: torrents
+    multiple: true
+  fields:
+    # Music comes as an album with its versions inside; everything else as one torrent.
+    _id:
+      selector: torrentId
+    _group:
+      selector: ..groupId
+    _name:
+      selector: ..groupName
+    _artist:
+      selector: ..artist
+      optional: true
+      default: ""
+    _year:
+      selector: ..groupYear
+      optional: true
+      default: ""
+    _format:
+      selector: format
+      optional: true
+      default: ""
+    _encoding:
+      selector: encoding
+      optional: true
+      default: ""
+    _media:
+      selector: media
+      optional: true
+      default: ""
+    title:
+      text: "{{ if .Result._artist }}{{ .Result._artist }} - {{ end }}{{ .Result._name }}{{ if .Result._year }} ({{ .Result._year }}){{ end }}{{ if .Result._format }} [{{ .Result._format }} {{ .Result._encoding }}]{{ end }}{{ if .Result._media }} [{{ .Result._media }}]{{ end }}"
+    categorydesc:
+      selector: ..category
+      optional: true
+      default: Music
+    details:
+      text: "torrents.php?id={{ .Result._group }}&torrentid={{ .Result._id }}"
+    download:
+      text: "ajax.php?action=download&id={{ .Result._id }}"
+    size:
+      selector: size
+    files:
+      selector: fileCount
+      optional: true
+    date:
+      selector: time
+      optional: true
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: snatches
+      optional: true
+    downloadvolumefactor:
+      selector: isFreeleech
+      case:
+        "True": 0
+        "*": 1
+    uploadvolumefactor:
+      text: 1

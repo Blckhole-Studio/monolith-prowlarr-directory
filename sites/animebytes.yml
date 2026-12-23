@@ -1,0 +1,104 @@
+# AnimeBytes' own API.
+id: animebytes
+name: AnimeBytes
+description: "Anime"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 5
+links:
+  - https://animebytes.tv/
+
+caps:
+  categorymappings:
+    - {id: shows, cat: TV/Anime, desc: "Anime"}
+    - {id: films, cat: Movies/Other, desc: "Anime films"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: passkey
+    type: password
+    label: Passkey
+  - name: info_key
+    type: info
+    label: Where the passkey is
+    default: "On AnimeBytes: Settings, Account. It's under Passkey."
+
+search:
+  paths:
+    - path: scrape.php
+      response:
+        type: json
+  # Series are found by name only.
+  keywordsfilters:
+    - name: re_replace
+      args: ["(?i)\\s*\\bS\\d+(?:E\\d+)?\\s*$", ""]
+  inputs:
+    username: "{{ .Config.username }}"
+    torrent_pass: "{{ .Config.passkey }}"
+    type: anime
+    searchstr: "{{ .Keywords }}"
+    limit: 50
+  rows:
+    selector: Groups
+    attribute: Torrents
+    multiple: true
+    missingAttributeEqualsNoResults: true
+  fields:
+    _id:
+      selector: ID
+    _group:
+      selector: ..ID
+    _series:
+      selector: ..SeriesName
+    _kind:
+      selector: ..GroupName
+      optional: true
+      default: ""
+    _year:
+      selector: ..Year
+      optional: true
+      default: ""
+    _edition:
+      selector: EditionData.EditionTitle
+      optional: true
+      default: ""
+    _what:
+      selector: Property
+    title:
+      text: "{{ .Result._series }}{{ if .Result._year }} ({{ .Result._year }}){{ end }}{{ if .Result._edition }} {{ .Result._edition }}{{ end }} [{{ .Result._what }}]"
+    category:
+      text: "{{ if eq .Result._kind \"Movie\" }}films{{ else }}shows{{ end }}"
+    details:
+      text: "torrents.php?id={{ .Result._group }}&torrentid={{ .Result._id }}"
+    download:
+      selector: Link
+    size:
+      selector: Size
+    files:
+      selector: FileCount
+      optional: true
+    date:
+      selector: UploadTime
+      optional: true
+    seeders:
+      selector: Seeders
+    leechers:
+      selector: Leechers
+    grabs:
+      selector: Snatched
+      optional: true
+    downloadvolumefactor:
+      selector: RawDownMultiplier
+      optional: true
+      default: 1
+    uploadvolumefactor:
+      selector: RawUpMultiplier
+      optional: true
+      default: 1

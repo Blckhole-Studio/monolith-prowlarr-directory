@@ -1,0 +1,87 @@
+# Searched through Toloka's own API; the torrent is on the topic's page, which needs an account.
+id: toloka
+name: Toloka
+description: "Ukraine's largest torrent forum"
+language: uk-UA
+type: semi-private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://toloka.to/
+
+caps:
+  categorymappings:
+    - {id: films, cat: Movies, desc: "Films"}
+    - {id: shows, cat: TV, desc: "Shows"}
+    - {id: anime, cat: TV/Anime, desc: "Anime"}
+    - {id: documentaries, cat: TV/Documentary, desc: "Documentaries"}
+    - {id: music, cat: Audio, desc: "Music"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+
+settings:
+  - name: username
+    type: text
+    label: Username
+  - name: password
+    type: password
+    label: Password
+
+login:
+  method: post
+  path: login.php
+  inputs:
+    username: "{{ .Config.username }}"
+    password: "{{ .Config.password }}"
+    autologin: "on"
+    redirect: ""
+    login: "Вхід"
+  test:
+    path: index.php
+    selector: "a[href*=\"logout\"]"
+
+search:
+  paths:
+    - path: api.php
+      response:
+        type: json
+  # Shows are named by season here ("Сезон 1"), not S01E01.
+  keywordsfilters:
+    - name: re_replace
+      args: ["(?i)\\s*\\bS0*(\\d+)(?:E\\d+)?\\s*$", " Сезон $1"]
+  inputs:
+    search: "{{ if .Keywords }}{{ .Keywords }}{{ else }}{{ .Today.Year }}{{ end }}"
+  rows:
+    selector: "$"
+  fields:
+    title:
+      selector: title
+    _forum:
+      selector: forum_name
+    category:
+      text: "{{ if re_replace .Result._forum \"(?i)^((?!серіал).)*$\" \"\" }}shows{{ else }}{{ if re_replace .Result._forum \"(?i)^((?!аніме).)*$\" \"\" }}anime{{ else }}{{ if re_replace .Result._forum \"(?i)^((?!документал).)*$\" \"\" }}documentaries{{ else }}{{ if re_replace .Result._forum \"(?i)^((?!фільм|кіно).)*$\" \"\" }}films{{ else }}{{ if re_replace .Result._forum \"(?i)^((?!музик).)*$\" \"\" }}music{{ else }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}"
+    details:
+      selector: link
+    download:
+      selector: link
+    size:
+      selector: size
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: complete
+      optional: true
+    downloadvolumefactor:
+      text: 1
+    uploadvolumefactor:
+      text: 1
+
+download:
+  selectors:
+    - selector: "a[href*=\"download.php?id=\"]"
+      attribute: href

@@ -1,0 +1,85 @@
+# Knaben's own API, version 2: https://knaben.org/api/v2/
+id: knaben
+name: Knaben
+description: "Searches many public torrent sites at once"
+language: en-US
+type: public
+encoding: UTF-8
+requestDelay: 2
+links:
+  - https://api.knaben.org/
+
+caps:
+  categorymappings:
+    - {id: 1000000, cat: Audio, desc: "Audio"}
+    - {id: 2000000, cat: TV, desc: "TV"}
+    - {id: 2001000, cat: TV/HD, desc: "TV / HD"}
+    - {id: 3000000, cat: Movies, desc: "Movies"}
+    - {id: 3001000, cat: Movies/HD, desc: "Movies / HD"}
+    - {id: 4000000, cat: PC, desc: "PC"}
+    - {id: 6000000, cat: TV/Anime, desc: "Anime"}
+    - {id: 9000000, cat: Books, desc: "Books"}
+    - {id: 10000000, cat: Other, desc: "Other"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+    music-search: [q]
+    book-search: [q]
+
+settings:
+  - name: adult
+    type: checkbox
+    label: Show adult results
+    default: false
+
+search:
+  paths:
+    - path: "{{ if .Keywords }}v2/search{{ else }}v2/browse{{ end }}"
+      response:
+        type: json
+  inputs:
+    q: "{{ .Keywords }}"
+    c: "{{ join .Categories \",\" }}"
+    s: 150
+    $raw: "{{ if .Config.adult }}xxx{{ else }}{{ end }}"
+  rows:
+    selector: hits
+  fields:
+    title:
+      selector: title
+    category:
+      selector: categoryId
+      filters:
+        - name: re_replace
+          args: ["[^0-9,]", ""]
+    details:
+      selector: details
+      optional: true
+    download:
+      selector: link
+      optional: true
+    magnet:
+      selector: magnetUrl
+      optional: true
+    infohash:
+      selector: hash
+      optional: true
+    size:
+      selector: bytes
+    date:
+      selector: date
+      optional: true
+    seeders:
+      selector: seeders
+      optional: true
+    leechers:
+      selector: peers
+      optional: true
+    grabs:
+      selector: grabs
+      optional: true
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1

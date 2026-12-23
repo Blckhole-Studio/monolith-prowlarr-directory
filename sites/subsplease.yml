@@ -1,0 +1,74 @@
+# The address SubsPlease's own search box asks. It gives no seeders.
+id: subsplease
+name: SubsPlease
+description: "New anime episodes with English subtitles"
+language: en-US
+type: public
+encoding: UTF-8
+requestDelay: 2
+links:
+  - https://subsplease.org/
+
+caps:
+  categorymappings:
+    - {id: 1, cat: TV/Anime, desc: "Anime", default: true}
+    - {id: 2, cat: Movies/Other, desc: "Anime films"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+    movie-search: [q]
+
+settings:
+  - name: quality
+    type: select
+    label: Picture
+    default: "2"
+    options:
+      "2": 1080p
+      "1": 720p
+      "0": 480p
+
+search:
+  paths:
+    - path: "api/"
+      response:
+        type: json
+  # Episodes are numbered through here, without seasons.
+  keywordsfilters:
+    - name: re_replace
+      args: ["(?i)\\s*\\bS\\d+(?:E\\d+)?\\s*$", ""]
+  inputs:
+    f: "{{ if .Keywords }}search{{ else }}latest{{ end }}"
+    tz: UTC
+    s: "{{ .Keywords }}"
+  rows:
+    selector: "$."
+  fields:
+    _show:
+      selector: show
+    _episode:
+      selector: episode
+    _res:
+      selector: "downloads[{{ .Config.quality }}].res"
+    title:
+      text: "[SubsPlease] {{ .Result._show }} - {{ .Result._episode }} ({{ .Result._res }}p)"
+    category:
+      text: "{{ if eq .Result._episode \"Movie\" }}2{{ else }}1{{ end }}"
+    _page:
+      selector: page
+    details:
+      text: "/shows/{{ .Result._page }}/"
+    magnet:
+      selector: "downloads[{{ .Config.quality }}].magnet"
+    size:
+      selector: "downloads[{{ .Config.quality }}].magnet"
+      filters:
+        - name: querystring
+          args: xl
+    date:
+      selector: release_date
+      optional: true
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1

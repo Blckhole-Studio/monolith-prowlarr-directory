@@ -1,0 +1,85 @@
+# BeyondHD's own API.
+id: beyond-hd
+name: BeyondHD
+description: "Films and shows in high quality"
+language: en-US
+type: private
+encoding: UTF-8
+requestDelay: 3
+links:
+  - https://beyond-hd.me/
+
+caps:
+  categorymappings:
+    - {id: Movies, cat: Movies, desc: "Movies"}
+    - {id: TV, cat: TV, desc: "TV"}
+  modes:
+    search: [q]
+    tv-search: [q, season, ep, imdbid, tmdbid]
+    movie-search: [q, imdbid, tmdbid]
+
+settings:
+  - name: apikey
+    type: password
+    label: API key
+  - name: rsskey
+    type: password
+    label: RSS key
+  - name: info_key
+    type: info
+    label: Where the keys are
+    default: "On BeyondHD: My Security, then API Key and RSS Key."
+
+search:
+  paths:
+    - path: "api/torrents/{{ .Config.apikey }}"
+      method: post
+      response:
+        type: json
+  inputs:
+    action: search
+    rsskey: "{{ .Config.rsskey }}"
+    search: "{{ .Keywords }}"
+    imdb_id: "{{ .Query.IMDBID }}"
+    tmdb_id: "{{ .Query.TMDBID }}"
+    categories: "{{ join .Categories \",\" }}"
+    sort: created_at
+    order: desc
+  rows:
+    selector: results
+  fields:
+    title:
+      selector: name
+    category:
+      selector: category
+    details:
+      selector: url
+      optional: true
+    download:
+      selector: download_url
+    infohash:
+      selector: info_hash
+      optional: true
+    size:
+      selector: size
+    date:
+      selector: created_at
+      optional: true
+    seeders:
+      selector: seeders
+    leechers:
+      selector: leechers
+    grabs:
+      selector: times_completed
+      optional: true
+    imdbid:
+      selector: imdb_id
+      optional: true
+    downloadvolumefactor:
+      selector: freeleech
+      case:
+        "1": 0
+        "True": 0
+        "*": 1
+    uploadvolumefactor:
+      text: 1
