@@ -13,7 +13,8 @@ https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/ma
 
 This tells the server to fetch the directory from Prowlarr's own project (https://github.com/Prowlarr/Indexers), again every
 day, so it is always the current one. None of those files are kept here. A newer server also gets the sites below with it, and
-leaves out three that only imitate closed sites: kickasstorrents.to, kickasstorrents.ws and ExtraTorrent.st.
+leaves out three that only imitate closed sites: kickasstorrents.to, kickasstorrents.ws and ExtraTorrent.st. Adult sites are
+left out too.
 
 ## Only the sites Prowlarr has no file for
 
@@ -50,7 +51,6 @@ These need the newer server:
 | AvistaZ | Asian films and shows | Members | Username, password and PID |
 | BroadcasTheNet | Shows | Members | API key |
 | CinemaZ | European and rare films and shows | Members | Username, password and PID |
-| ExoticaZ | Adult | Members | Username, password and PID |
 | GazelleGames | Games | Members | API key and passkey |
 | HDBits | Films and shows | Members | Username and passkey |
 | M-Team | Films and shows, Chinese | Members | API key |
