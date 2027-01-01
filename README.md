@@ -59,4 +59,20 @@ These need the newer server:
 None of the sites that need an account has been tried with a real one yet. If one doesn't work, open an issue with the
 message the server shows.
 
-Not affiliated with Prowlarr or any of these sites.
+## Announcements
+
+```
+https://raw.githubusercontent.com/blckhole-studio/monolith-prowlarr-directory/main/announcements.json
+```
+
+Many sites say in a chat channel what they just got. With this list the server can listen there and fetch what you're waiting
+for at once. It needs a server newer than 0.2.6.
+
+Open Grab → Indexers → Announcements on your server and paste the address under Address of a list. Then pick a site you're a
+member of and fill in what it asks for.
+
+The list tells the server to fetch the files from autobrr's own project (https://github.com/autobrr/autobrr), again every day.
+None of those files are kept here. Adult sites are left out. The server reads 113 sites from it (31 December 2026). None of
+them has been tried with a real account yet.
+
+Not affiliated with Prowlarr, autobrr or any of these sites.
